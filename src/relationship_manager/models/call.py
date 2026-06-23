@@ -1,6 +1,7 @@
 from datetime import datetime
+from typing import Any
 
-from sqlalchemy import DateTime, ForeignKey, String, Text, func
+from sqlalchemy import JSON, Boolean, DateTime, ForeignKey, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from relationship_manager.db.base import Base
@@ -15,6 +16,11 @@ class Call(Base):
     direction: Mapped[str] = mapped_column(String(16), default="inbound", nullable=False)
     state: Mapped[str] = mapped_column(String(32), default="started", nullable=False, index=True)
     language: Mapped[str | None] = mapped_column(String(8))
+    current_step: Mapped[str] = mapped_column(
+        String(64), default="awaiting_language", nullable=False, index=True
+    )
+    collected_data: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
+    escalation_detected: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     summary: Mapped[str | None] = mapped_column(Text)
     started_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
